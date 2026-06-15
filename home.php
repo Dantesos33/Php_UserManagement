@@ -3,8 +3,12 @@ include 'includes/header.php'; ?>
 
 <h1 class="text-4xl font-bold mt-4 text-center">User Management</h1>
 <?php
+$page = isset($_GET['page']) ? $_GET['page'] : 1;
+$limit = 3;
+$offset = ($page - 1) * $limit;
+
 $conn = new mysqli('localhost', 'root', '', 'query_practice') or die("Connection failed");
-$sql = "SELECT s.id,s.name,s.age,ci.cityName,co.countryName FROM student s JOIN city ci ON s.Scity = ci.cityId JOIN country co ON s.Scountry = co.countryId ORDER BY s.id ASC";
+$sql = "SELECT s.id,s.name,s.age,ci.cityName,co.countryName FROM student s JOIN city ci ON s.Scity = ci.cityId JOIN country co ON s.Scountry = co.countryId ORDER BY s.id ASC LIMIT $offset, $limit";
 $result = mysqli_query($conn, $sql) or die("Query failed");
 
 if (mysqli_num_rows($result) > 0) {
@@ -39,7 +43,27 @@ if (mysqli_num_rows($result) > 0) {
             <?php } ?>
         </tbody>
     </table>
+
+    <!-- Pagination -->
     <?php
+    $sql2 = "SELECT * FROM student";
+    $result2 = mysqli_query($conn, $sql2) or die("Query failed");
+    $total_records = mysqli_num_rows($result2);
+    $limit = 3;
+    $total_pages = ceil($total_records / $limit);
+
+    echo "<ul class='mt-4 flex items-center justify-center gap-2'>";
+    if ($page > 1) {
+        echo "<a href='home.php?page=" . ($page - 1) . "' class='px-4 py-2 bg-black text-white rounded hover:bg-gray-900'>Prev</a>";
+    }
+    for ($i = 1; $i <= $total_pages; $i++) {
+        echo "<a href='home.php?page=$i'><li class='px-4 py-2 bg-black text-white rounded hover:bg-gray-900'>$i</li></a>";
+    }
+    if ($total_pages > $page) {
+        echo "<a href='home.php?page=" . ($page + 1) . "' class='px-4 py-2 bg-black text-white rounded hover:bg-gray-900'>Next</a>";
+    }
+    echo "</ul>";
+
 } else {
     echo "<p class='text-center mt-8'>No users found.</p>";
     $conn->close();
